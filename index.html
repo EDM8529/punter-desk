@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Punter desk</title>
+<meta name="theme-color" content="#F3F5F7">
+<meta name="description" content="Simple Dashboard for the Football and Basketball Punter desks">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Punter desk">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="football">
+<header class="top">
+  <div class="bar">
+    <div class="seg" role="tablist" aria-label="Sport">
+      <button role="tab" data-desk="0" aria-selected="true">Football</button>
+      <button role="tab" data-desk="1" aria-selected="false">Basketball</button>
+    </div>
+    <div class="acts">
+    <button id="codes" class="icon" aria-label="Bet slips" title="Bet slips">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M22 10V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>
+    </button>
+    <button id="chat" class="icon" aria-label="Community chat" title="Community chat" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+    </button>
+    <button id="share" class="icon" aria-label="Share" title="Share">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>
+    </button>
+    <button id="refresh" class="icon" aria-label="Refresh data" title="Refresh data">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+    </div>
+  </div>
+  <div class="seg view" role="tablist" aria-label="View">
+    <button role="tab" data-view="dash" aria-selected="true">Dashboard</button>
+    <button role="tab" data-view="wild" aria-selected="false">Wild Card</button>
+    <button role="tab" data-view="daily" aria-selected="false">Daily picks</button>
+    <button role="tab" data-view="bb" aria-selected="false">Bet builder</button>
+  </div>
+  <h1 id="title">Punter desk</h1>
+  <p id="models" class="models"></p>
+  <p id="fresh" class="fresh"></p>
+</header>
+
+<main>
+  <section class="pickers card notslips">
+    <div class="row2">
+      <label>From<input type="date" id="from"></label>
+      <label>To<input type="date" id="to"></label>
+    </div>
+    <div class="dashonly">
+    <label>League<select id="league"></select></label>
+    <label id="fxlab">Fixture<select id="fixture"></select></label>
+    </div>
+    <div class="wildonly">
+      <label>Market type<select id="wmarket"></select></label>
+      <div class="row3">
+        <label>Min. confidence<select id="wmin"></select></label>
+        <label>Picks<select id="wn"></select></label>
+        <label>Min. fair odds<input type="number" id="wodds" step="0.05" min="1.01" max="5" inputmode="decimal"></label>
+      </div>
+      <div class="lghead"><span>Leagues</span><span><button type="button" id="lgall" class="link">All</button> · <button type="button" id="lgnone" class="link">None</button></span></div>
+      <div id="wleagues" class="chips"></div>
+    </div>
+    <p id="warn" class="warn" hidden></p>
+  </section>
+
+  <section id="match" class="match dashonly" hidden>
+    <h2 id="head"></h2>
+    <p id="sub"></p>
+    <ul id="stories" hidden></ul>
+  </section>
+
+  <section id="picks" class="dashonly" hidden>
+    <div class="picks-head">
+      <h3>Top picks</h3>
+      <label class="minodds">Min. fair odds <input type="number" id="minodds" step="0.05" min="1.01" max="20" inputmode="decimal"></label>
+    </div>
+    <div id="tiles" class="tiles"></div>
+    <p class="muted small">Priced picks with a positive edge come first, then unpriced picks at or above the minimum fair odds.</p>
+  </section>
+
+  <section id="outcomes" class="dashonly" hidden>
+    <h3>Every outcome</h3>
+    <ol id="rows" class="rows"></ol>
+    <p id="note" class="muted small"></p>
+  </section>
+
+  <section id="players" class="dashonly" hidden>
+    <h3>Key players</h3>
+    <div id="plist"></div>
+    <p class="muted small" id="pnote"></p>
+  </section>
+
+  <section class="pickers card dailyonly">
+    <div class="row2 dayrow">
+      <label>Day<select id="ddate"></select></label>
+      <label>Picks per slip<select id="dsize"><option value="Mix">Mix (3 to 5)</option><option value="3">3 picks</option><option value="4">4 picks</option><option value="5">5 picks</option></select></label>
+    </div>
+    <div class="lghead"><span>Leagues</span><span><button type="button" id="dlgall" class="link">All</button> · <button type="button" id="dlgnone" class="link">None</button></span></div>
+    <div id="dleagues" class="chips"></div>
+  </section>
+  <section id="daily" class="dailyonly">
+    <div id="dslips"></div>
+    <p id="dwarn" class="warn"></p>
+    <p id="dnote" class="muted small"></p>
+  </section>
+
+  <section class="pickers card bbonly">
+    <label>Match day<select id="bdate"></select></label>
+    <div class="row3">
+      <label>Total odds from<input type="number" id="blo" step="1" min="2" max="500" inputmode="decimal"></label>
+      <label>to<input type="number" id="bhi" step="1" min="2" max="500" inputmode="decimal"></label>
+      <label>Min. leg chance<select id="bleg"></select></label>
+    </div>
+    <label>Aim for<select id="baim"><option value="top">Top of the range (near the highest odds)</option><option value="safe">Safest slip anywhere in the range</option></select></label>
+    <label>Corners leg<select id="bcor"><option value="total">Total corners (over or under)</option><option value="most">Team with most corners</option></select></label>
+    <p class="muted small">Three matches on the same day, one Bet Builder each: a goals leg (GG/NG or over/under), corners and match bookings, like your SportyBet slips. With Team with most corners, equal corners lose. Fair odds multiply the legs, the way SportyBet prices a Bet Builder.</p>
+  </section>
+  <section id="bb" class="bbonly">
+    <div id="bslips"></div>
+    <p id="bwarn" class="warn"></p>
+    <p class="muted small">Corners and bookings start from the league average, moved a little for the teams and the referee. Goals follow the bookmakers' prices once they are out, about 3 days before the match. SportyBet's own prices include its margin and usually come out below the fair odds: type them in to see the real total and edge. They stay on this phone until the match starts. Three matches landing together is still a long shot. Nothing here is a lock.</p>
+  </section>
+
+  <section id="wild" class="wildonly">
+    <div id="wtiles" class="wtiles"></div>
+    <p id="wwarn" class="warn"></p>
+    <ol id="wrows" class="rows wrows"></ol>
+    <p id="wnote" class="muted small"></p>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+  <p class="muted small usenote">To see how the app is used, it counts visits and the screens and leagues opened, without names. Picks, bets and chat usernames are never counted.</p>
+<dialog id="cdlg" class="cdlg" aria-labelledby="ctitle">
+  <div class="cwrap">
+    <div class="chead"><h2 id="ctitle">Bet slips</h2><button id="cclose" class="icon" aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></button></div>
+    <p class="muted" id="cinfo"></p>
+    <form id="cform" class="card" autocomplete="off" hidden>
+      <div class="seg cbook" role="radiogroup" aria-label="Bookmaker">
+        <button type="button" role="radio" data-book="SportyBet" aria-checked="true">SportyBet</button>
+        <button type="button" role="radio" data-book="betPawa" aria-checked="false">betPawa</button>
+      </div>
+      <label>Slip code<input id="ccode" type="text" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type or paste" required></label>
+      <label>Total odds<input id="codds" type="text" inputmode="decimal" maxlength="12" placeholder="Optional"></label>
+      <label>Note<input id="cnote" type="text" maxlength="120" placeholder="Optional"></label>
+      <button type="submit" class="cadd" id="cpost">Post code</button>
+    </form>
+    <div id="clist"></div>
+    <button id="call" type="button" class="cadd call" hidden>Share all codes</button>
+    <section id="mine" aria-labelledby="mtitle">
+      <h3 id="mtitle">My slips</h3>
+      <div id="mrate" class="card mrate" hidden></div>
+      <div id="mlist"></div>
+      <details id="marc" hidden><summary id="marcs"></summary><div id="marcl"></div></details>
+    </section>
+    <p class="muted small" id="cdisc">These are my own bets, shared for information only. No bet is guaranteed to win. Only bet what you can afford to lose. 18+</p>
+    <form id="ckey" class="card" autocomplete="off" hidden>
+      <p>Only the owner of this app can post codes. You do this once on your phone.</p>
+      <ol>
+        <li><a id="cmake" class="link" target="_blank" rel="noopener">Open GitHub's key page</a> and sign in. The name and permission are already filled in.</li>
+        <li>Under Repository access choose <b>Only select repositories</b>, then pick <b>punter-desk</b>.</li>
+        <li>Tap <b>Generate token</b>, copy the key and paste it here.</li>
+      </ol>
+      <label>Key<input id="ctok" type="password" maxlength="300" placeholder="Paste" required></label>
+      <button type="submit" class="cadd">Save key</button>
+      <p class="muted small">The key stays on this phone. Do not send it to anyone.</p>
+    </form>
+    <button id="cforget" type="button" class="link" hidden>Remove the key from this phone</button>
+  </div>
+</dialog>
+<dialog id="hdlg" class="cdlg" aria-labelledby="htitle">
+  <div class="cwrap">
+    <div class="chead"><h2 id="htitle">Community chat</h2><button id="hclose" class="icon" aria-label="Close" title="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></button></div>
+    <p class="muted">Everyone who opens the app can read the comments here.</p>
+    <form id="hname" class="card" autocomplete="off">
+      <label>Username<input id="huser" type="text" minlength="3" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Create one to comment" required></label>
+      <p class="muted small">3 to 20 letters or numbers, no spaces. Everyone will see it, so don't use your full name or phone number.</p>
+      <button type="submit" class="cadd" id="hsave">Create username</button>
+    </form>
+    <form id="hform" class="card" autocomplete="off" hidden>
+      <div class="hwho"><span>Posting as <b id="hme"></b></span><button id="hchange" type="button" class="link">Change</button></div>
+      <textarea id="htext" rows="3" maxlength="120" aria-label="Your comment" aria-describedby="hcount" placeholder="Write a comment" required></textarea>
+      <div id="hcount" class="muted small hcount">0 of 120</div>
+      <button type="submit" class="cadd" id="hpost">Post comment</button>
+    </form>
+    <p class="muted hempty" id="hinfo" role="status"></p>
+    <div id="hlist"></div>
+    <p class="muted small">Comments are the views of the people who write them. No bet is guaranteed to win. 18+</p>
+    <button id="hown" type="button" class="link" hidden>Forget the owner code on this phone</button>
+    <form id="hkey" class="card" autocomplete="off" hidden>
+      <label>Owner code<input id="hcode" type="password" maxlength="40" placeholder="Paste" required></label>
+      <button type="submit" class="cadd">Save code</button>
+    </form>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
